@@ -23,7 +23,7 @@ export function buildGraphFromDb(db) {
 }
 
 /**
- * Owns the in-memory graph. Sync-after-write is added in M3.
+ * Owns the in-memory graph and keeps it in sync after writes.
  * @param {import('better-sqlite3').Database} db
  */
 export function createGraphStore(db) {
@@ -38,6 +38,26 @@ export function createGraphStore(db) {
       } catch (err) {
         console.error('Graph rebuild failed:', err);
         store.ready = false;
+      }
+    },
+    /**
+     * Mirrors a committed seller insert into the graph; rebuilds from SQLite if that fails.
+     * @param {{id:number,x:number,y:number,businessName:string,autoConnect?:boolean}} seller
+     * @param {{aId:number,bId:number,km:number}[]} edgeRows
+     */
+    addSeller(seller, edgeRows) {
+      try {
+        store.graph.addVertex(`S${seller.id}`, {
+          sellerId: seller.id,
+          x: seller.x,
+          y: seller.y,
+          businessName: seller.businessName,
+          autoConnect: seller.autoConnect !== false,
+        });
+        for (const e of edgeRows) store.graph.addEdge(`S${e.aId}`, `S${e.bId}`, e.km);
+      } catch (err) {
+        console.error(err);
+        store.rebuild();
       }
     },
     /** Rebuilds if needed; throws GRAPH_UNAVAILABLE if the graph still cannot be built. */

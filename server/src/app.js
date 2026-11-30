@@ -1,7 +1,8 @@
 import express from 'express';
+import { createApiRouter, apiErrorHandler } from './routes/api.js';
 
 /**
- * Builds the Express app. Later milestones mount the /api router here.
+ * Builds the Express app.
  * @param {{ db: object|null, graphStore: object|null }} deps
  */
 export function createApp({ db, graphStore }) {
@@ -12,10 +13,14 @@ export function createApp({ db, graphStore }) {
     res.json({ ok: true });
   });
 
+  if (db && graphStore) app.use('/api', createApiRouter({ db, graphStore }));
+
   // JSON 404 for unknown /api routes.
   app.use('/api', (req, res) => {
     res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Not found.' } });
   });
+
+  app.use('/api', apiErrorHandler);
 
   return app;
 }
