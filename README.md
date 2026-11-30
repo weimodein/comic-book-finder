@@ -30,11 +30,13 @@ On startup the server creates missing tables but never seeds. If there are no se
 
 ## Map background image
 
-The map shows `client/public/map.png` behind the graph. If the file is missing, it falls back to a plain grid.
+The map image `client/public/map.png` (an OpenStreetMap export of about 10 km × 6 km around Cubao, QC) is **included in the repo**, so the demo works right after `npm install`. There is nothing to download or set up. If the file is ever missing, the map falls back to a plain grid.
+
+Only follow these steps if you want a different area:
 
 1. Go to https://www.openstreetmap.org, click **Share** (right sidebar), choose **Image** with format **PNG**, and tick **Set custom dimensions**.
 2. Drag the box over an area exactly **10 km wide × 6 km tall** (the app uses 100 map units = 1 km on a 1000 × 600 map). Example around Cubao, QC: West 121.006, East 121.098, South 14.593, North 14.647.
-3. Download it and save it as `client/public/map.png`. Reload the page. `npm run build` copies it into `client/dist`.
+3. Download it and save it as `client/public/map.png`. Reload the page. `npm run build` copies it into `client/dist`. The seed shops are placed on streets of the included image, so a different area means new shop coordinates in `server/src/db/seedData.js`.
 
 Keep the "© OpenStreetMap contributors" credit that the export prints in its bottom-right corner (the OSM licence requires it). Do not crop it off.
 
