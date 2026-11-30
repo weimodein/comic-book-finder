@@ -3,13 +3,21 @@ import path from 'node:path';
 import express from 'express';
 import { createApp } from './app.js';
 import { PORT, DB_PATH } from './config.js';
+import { openDb } from './db/connection.js';
+import { createGraphStore } from './services/graphStore.js';
 
 const isProd = process.argv.includes('--prod');
 
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 
-// Until M2: no database or graph yet.
-const app = createApp({ db: null, graphStore: null });
+const db = openDb(DB_PATH);
+const graphStore = createGraphStore(db);
+graphStore.rebuild();
+if (db.prepare('SELECT COUNT(*) AS n FROM sellers').get().n === 0) {
+  console.log('Database is empty. Run "npm run seed" to load demo data.');
+}
+
+const app = createApp({ db, graphStore });
 
 if (isProd) {
   const distDir = path.resolve('client/dist');
