@@ -26,7 +26,7 @@ export default function DijkstraPanel({ search }) {
               </tr>
             </thead>
             <tbody>
-              {Object.keys(d.distances).map((id) => (
+              {g.vertices.map(({ id }) => (
                 <tr key={id}>
                   <td>{vertexName(id)}</td>
                   <td className="num">{d.distances[id] === null ? '∞' : d.distances[id].toFixed(1)}</td>

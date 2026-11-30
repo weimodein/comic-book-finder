@@ -3,12 +3,14 @@ import BuyerPanel from './components/BuyerPanel.jsx';
 import SellerPanel from './components/SellerPanel.jsx';
 import ResultsTable from './components/ResultsTable.jsx';
 import DijkstraPanel from './components/DijkstraPanel.jsx';
+import MapPanel from './components/MapPanel.jsx';
 import StatusBar from './components/StatusBar.jsx';
 import * as api from './services/api.js';
 
 const EMPTY_BUYER = { name: '', contact: '', businessName: '', lookingFor1: '', lookingFor2: '' };
 const EMPTY_SELLER = { name: '', contact: '', address: '', businessName: '', listings: [{ title: '', price: '' }] };
 const MAX_LISTINGS = 5;
+const MIN_PIN_GAP_UNITS = 30;
 
 const MSG = {
   required: 'Please fill in all required fields.',
@@ -18,6 +20,7 @@ const MSG = {
   price: 'Please enter a valid price.',
   duplicateTitle: 'Each comic can only be listed once.',
   selectSeller: 'Please select a seller first.',
+  overlap: 'Location overlaps an existing location.',
 };
 
 const normalize = (s) => s.trim().replace(/\s+/g, ' ').toLowerCase();
@@ -148,14 +151,54 @@ export default function App() {
     }
   }
 
-  // Validation only until M5 adds the request.
-  function findSellers() {
-    const msg = validateBuyerForm(buyer, buyerPin);
-    if (msg) say('error', msg);
+  function handlePin(x, y) {
+    const sellers = (displayedGraph?.vertices ?? []).filter((v) => v.kind === 'seller');
+    if (sellers.some((v) => Math.hypot(v.x - x, v.y - y) < MIN_PIN_GAP_UNITS)) {
+      return say('error', MSG.overlap);
+    }
+    if (pinMode === 'buyer') {
+      setBuyerPin({ x, y });
+      buyerChanged();
+    } else if (pinMode === 'seller') {
+      setSellerPin({ x, y });
+    }
+    setPinMode(null);
+    say('success', 'Location pinned.');
   }
 
-  function saveResult() {
-    if (selectedSellerId === null) say('error', MSG.selectSeller);
+  async function findSellers() {
+    const msg = validateBuyerForm(buyer, buyerPin);
+    if (msg) return say('error', msg);
+    setBusy(true);
+    try {
+      const res = await api.search({ ...buyer, ...buyerPin });
+      setSearch(res);
+      say(res.status === 'OK' ? 'success' : 'error', res.message);
+    } catch (err) {
+      say('error', err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveResult() {
+    if (selectedSellerId === null || !search?.results.some((r) => r.sellerId === selectedSellerId)) {
+      return say('error', MSG.selectSeller);
+    }
+    setBusy(true);
+    try {
+      let id = buyerId;
+      if (id === null) {
+        id = (await api.createBuyer({ ...buyer, ...buyerPin })).buyer.id;
+        setBuyerId(id);
+      }
+      await api.saveResult({ buyerId: id, sellerId: selectedSellerId });
+      say('success', 'Result saved.');
+    } catch (err) {
+      say('error', err.message);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -203,12 +246,18 @@ export default function App() {
                 <li><span className="legend-dot legend-dot--buyer" />You</li>
                 <li><span className="legend-dot legend-dot--match" />Matching seller</li>
                 <li><span className="legend-dot legend-dot--seller" />Other seller</li>
+                <li><span className="legend-line legend-line--route" />Route (km)</li>
                 <li><span className="legend-line" />Shortest route</li>
               </ul>
             </div>
-            <div className="map-box">
-              <p className="muted">The simulated map appears here.</p>
-            </div>
+            <MapPanel
+              graph={displayedGraph}
+              search={search}
+              buyerPin={buyerPin}
+              sellerPin={sellerPin}
+              pinMode={pinMode}
+              onPin={handlePin}
+            />
           </section>
 
           <div className="main-bottom">

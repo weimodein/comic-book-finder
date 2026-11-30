@@ -111,10 +111,44 @@ button, input { font: inherit; }
 .legend-dot--match { background: var(--color-vertex-match); }
 .legend-dot--seller { background: var(--color-vertex-seller); border: 2px solid var(--color-vertex-seller-stroke); }
 .legend-line { width: 18px; height: 5px; border-radius: 3px; background: var(--color-route-shortest); }
+.legend-line--route { height: 2px; background: var(--color-route); }
 .map-box {
-  display: flex; align-items: center; justify-content: center; height: 460px;
+  height: 460px; overflow: hidden;
   background: var(--color-map-bg); border: 1px solid var(--color-border); border-radius: var(--radius);
 }
+.map-box--pinning { outline: 2px solid var(--color-primary); }
+.map-svg { display: block; width: 100%; height: 100%; }
+.map-svg--pinning { cursor: crosshair; }
+.map-bg { fill: var(--color-map-bg); }
+.map-grid-line { stroke: var(--color-map-grid); stroke-width: 1; }
+.map-water { fill: none; stroke: var(--color-map-water); stroke-width: 30; }
+.map-note { font: 12px var(--font-sans); fill: var(--color-muted); }
+.map-scale { stroke: var(--color-muted); stroke-width: 3; stroke-linecap: butt; }
+.map-edge { stroke: var(--color-route); stroke-width: 2; }
+.map-edge--temp { stroke-dasharray: 7 6; }
+.map-edge--shortest { stroke: var(--color-route-shortest); stroke-width: 5; stroke-linecap: round; }
+.map-edge-label {
+  font: 14px var(--font-mono); fill: var(--color-edge-label); text-anchor: middle; dominant-baseline: central;
+  stroke: var(--color-map-bg); stroke-width: 4; paint-order: stroke; pointer-events: none;
+}
+.map-edge-label--shortest { fill: var(--color-route-shortest); font-weight: 700; }
+.vertex--buyer { fill: var(--color-vertex-buyer); }
+.vertex--match { fill: var(--color-vertex-match); }
+.vertex--seller { fill: var(--color-vertex-seller); stroke: var(--color-vertex-seller-stroke); stroke-width: 2; }
+.vertex--unreachable { stroke: var(--color-vertex-seller-stroke); stroke-width: 2; stroke-dasharray: 4 3; }
+.vertex-ring { fill: none; stroke: var(--color-route-shortest); stroke-width: 3; }
+.vertex-label {
+  font: 700 13px var(--font-sans); fill: #fff; text-anchor: middle; dominant-baseline: central; pointer-events: none;
+}
+.vertex-label--seller { fill: var(--color-vertex-seller-label); }
+.vertex-note { font: 12px var(--font-mono); fill: var(--color-label); text-anchor: middle; pointer-events: none; }
+.vertex-note--nearest { fill: var(--color-route-shortest); font-weight: 700; }
+.pin { fill: var(--color-surface); stroke-width: 2.5; stroke-dasharray: 4 3; }
+.pin--buyer { stroke: var(--color-primary); }
+.pin--seller { stroke: var(--color-secondary); }
+.pin-label { font: 700 13px var(--font-sans); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.pin-label--buyer { fill: var(--color-primary); }
+.pin-label--seller { fill: var(--color-secondary); }
 
 /* Table */
 .table-wrap {
