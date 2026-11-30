@@ -33,6 +33,7 @@
 
   /* Typography */
   --font-sans: Inter, system-ui, sans-serif;
+  --font-display: 'Space Grotesk', Inter, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --fs-xs: 12px;
   --fs-sm: 13px;
@@ -52,8 +53,9 @@
   --space-aside-gap: 28px;
 
   /* Shape */
-  --radius: 6px;
-  --control-h: 36px;
+  --radius: 8px;
+  --radius-lg: 10px;
+  --control-h: 38px;
 }
 
 body {

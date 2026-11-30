@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Header from './components/Header.jsx';
 import BuyerPanel from './components/BuyerPanel.jsx';
 import SellerPanel from './components/SellerPanel.jsx';
 import ResultsTable from './components/ResultsTable.jsx';
@@ -62,6 +63,7 @@ export default function App() {
   const [buyerId, setBuyerId] = useState(null);
   const [seller, setSeller] = useState(EMPTY_SELLER);
   const [sellerPin, setSellerPin] = useState(null);
+  const [mode, setMode] = useState('buyer');
   const [pinMode, setPinMode] = useState(null);
   const [search, setSearch] = useState(null);
   const [selectedSellerId, setSelectedSellerId] = useState(null);
@@ -106,6 +108,12 @@ export default function App() {
 
   function removeListing(i) {
     setSeller((s) => ({ ...s, listings: s.listings.filter((_, idx) => idx !== i) }));
+  }
+
+  // Switching forms cancels an active pin so a map click can't pin for the hidden form.
+  function changeMode(next) {
+    setMode(next);
+    setPinMode(null);
   }
 
   function startPinning(who) {
@@ -203,14 +211,11 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="app-header">
-        <h1 className="app-title">Comic Book Finder</h1>
-        <span className="app-subtitle">Nearest seller by weighted graph + Dijkstra</span>
-        <span className="app-badge">Prototype · simulated map</span>
-      </header>
+      <Header mode={mode} onModeChange={changeMode} />
 
       <div className="layout">
         <aside className="aside">
+          {mode === 'buyer' ? (
           <BuyerPanel
             buyer={buyer}
             onChange={updateBuyer}
@@ -222,7 +227,7 @@ export default function App() {
             onFind={findSellers}
             busy={busy}
           />
-          <hr className="divider" />
+          ) : (
           <SellerPanel
             seller={seller}
             onChange={updateSeller}
@@ -236,31 +241,32 @@ export default function App() {
             onSave={saveSeller}
             busy={busy}
           />
+          )}
         </aside>
 
-        <main className="main">
-          <section aria-labelledby="map-heading">
-            <div className="section-head">
-              <h2 id="map-heading" className="section-heading">Map</h2>
-              <ul className="legend">
-                <li><span className="legend-dot legend-dot--buyer" />You</li>
-                <li><span className="legend-dot legend-dot--match" />Matching seller</li>
-                <li><span className="legend-dot legend-dot--seller" />Other seller</li>
-                <li><span className="legend-line legend-line--route" />Route (km)</li>
-                <li><span className="legend-line" />Shortest route</li>
-              </ul>
-            </div>
-            <MapPanel
-              graph={displayedGraph}
-              search={search}
-              buyerPin={buyerPin}
-              sellerPin={sellerPin}
-              pinMode={pinMode}
-              onPin={handlePin}
-            />
-          </section>
+        <main className="main-wrap">
+          <div className={`main${search?.dijkstra ? ' main--search' : ''}`}>
+            <section className="card map-card" aria-labelledby="map-heading">
+              <div className="card-head">
+                <h2 id="map-heading" className="section-heading">Map</h2>
+                <ul className="legend">
+                  <li><span className="legend-dot legend-dot--buyer" />You</li>
+                  <li><span className="legend-dot legend-dot--match" />Has your comic</li>
+                  <li><span className="legend-dot legend-dot--seller" />Other shop</li>
+                  <li className="legend-optional"><span className="legend-line legend-line--route" />Route (km)</li>
+                  <li><span className="legend-line" />Shortest route</li>
+                </ul>
+              </div>
+              <MapPanel
+                graph={displayedGraph}
+                search={search}
+                buyerPin={buyerPin}
+                sellerPin={sellerPin}
+                pinMode={pinMode}
+                onPin={handlePin}
+              />
+            </section>
 
-          <div className="main-bottom">
             <div className="results">
               <ResultsTable
                 search={search}
@@ -270,9 +276,11 @@ export default function App() {
                 busy={busy}
               />
             </div>
-            <div className="dijkstra">
-              <DijkstraPanel search={search} />
-            </div>
+            {search?.dijkstra && (
+              <div className="dijkstra">
+                <DijkstraPanel search={search} />
+              </div>
+            )}
           </div>
         </main>
       </div>

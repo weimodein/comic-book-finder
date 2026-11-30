@@ -1,36 +1,36 @@
 import Field from './Field.jsx';
-
-const km = (n) => (n / 100).toFixed(1);
+import Step from './Step.jsx';
+import PinCard from './PinCard.jsx';
 
 export default function BuyerPanel({ buyer, onChange, buyerPin, pinMode, onPin, buyerId, onSave, onFind, busy }) {
-  const pinning = pinMode === 'buyer';
   return (
-    <section aria-labelledby="buyer-heading">
-      <div className="section-head">
-        <h2 id="buyer-heading" className="section-heading">Buyer</h2>
+    <section aria-labelledby="buyer-heading" className="panel-form">
+      <div className="panel-title-row">
+        <h2 id="buyer-heading" className="panel-title">Find a comic</h2>
         {buyerId !== null && <span className="saved-tag">Saved</span>}
       </div>
+      <p className="panel-intro">Tell us what you want and where you are. Shops are ranked by road distance.</p>
 
-      <Field id="buyer-name" label="Name" value={buyer.name} onChange={(v) => onChange('name', v)} />
-      <div className="field-row">
-        <Field id="buyer-contact" label="Contact no." value={buyer.contact} maxLength={20} inputMode="tel" onChange={(v) => onChange('contact', v)} />
-        <Field id="buyer-business" label="Business name" optional value={buyer.businessName} onChange={(v) => onChange('businessName', v)} />
-      </div>
-      <div className="field-row">
+      <Step n={1} title="What are you looking for?">
         <Field id="buyer-title-1" label="Looking for 1" value={buyer.lookingFor1} onChange={(v) => onChange('lookingFor1', v)} />
         <Field id="buyer-title-2" label="Looking for 2" optional value={buyer.lookingFor2} onChange={(v) => onChange('lookingFor2', v)} />
-      </div>
+      </Step>
 
-      <div className="pin-row">
-        <button type="button" className={`btn ${buyerPin && !pinning ? 'btn--pinned' : 'btn--secondary'}`} onClick={() => onPin('buyer')}>
-          {pinning ? 'Click map…' : buyerPin ? 'Pinned' : 'Pin location'}
-        </button>
-        {buyerPin && <span className="mono-hint">You at ({km(buyerPin.x)}, {km(buyerPin.y)}) km</span>}
-      </div>
+      <Step n={2} title="Where are you?">
+        <PinCard pin={buyerPin} pinning={pinMode === 'buyer'} onPin={() => onPin('buyer')} />
+      </Step>
 
-      <div className="btn-row">
-        <button type="button" className="btn btn--secondary" onClick={onSave} disabled={busy}>Save buyer</button>
-        <button type="button" className="btn btn--primary btn--grow" onClick={onFind} disabled={busy}>Find sellers</button>
+      <Step n={3} title="Your details">
+        <Field id="buyer-name" label="Name" value={buyer.name} onChange={(v) => onChange('name', v)} />
+        <div className="field-row">
+          <Field id="buyer-contact" label="Contact no." value={buyer.contact} maxLength={20} inputMode="tel" onChange={(v) => onChange('contact', v)} />
+          <Field id="buyer-business" label="Business name" optional value={buyer.businessName} onChange={(v) => onChange('businessName', v)} />
+        </div>
+      </Step>
+
+      <div className="action-stack">
+        <button type="button" className="btn btn--primary btn--block btn--lg" onClick={onFind} disabled={busy}>Find sellers</button>
+        <button type="button" className="btn btn--secondary btn--block" onClick={onSave} disabled={busy}>Save buyer</button>
       </div>
     </section>
   );
