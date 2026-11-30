@@ -29,10 +29,10 @@ const call = async (method, path, body) => {
 const sellerPayload = (over = {}) => ({
   name: 'Maria Santos',
   contact: '0917 555 0142',
-  address: '12 Rizal Ave',
+  address: '12 Maria Clara St, Sta. Mesa Heights, QC',
   businessName: 'Kapow Corner II',
-  x: 120,
-  y: 100,
+  x: 110,
+  y: 40,
   listings: [{ title: 'Watchmen #1', price: 550 }],
   ...over,
 });
@@ -41,8 +41,8 @@ const buyerPayload = (over = {}) => ({
   contact: '0918 222 3344',
   lookingFor1: 'batman #1',
   lookingFor2: 'Saga #1',
-  x: 180,
-  y: 330,
+  x: 230,
+  y: 320,
   ...over,
 });
 
@@ -57,8 +57,8 @@ describe('API', () => {
     const r = await call('POST', '/api/search', buyerPayload());
     expect(r.status).toBe(200);
     expect(r.body.status).toBe('OK');
-    expect(r.body.results.map((x) => x.label)).toEqual(['S5', 'S6', 'S7']);
-    expect(r.body.nearest.path).toEqual(['YOU', 'S1', 'S5']);
+    expect(r.body.results.map((x) => x.label)).toEqual(['S7', 'S5', 'S6']);
+    expect(r.body.nearest.path).toEqual(['YOU', 'S4', 'S7']);
     expect(store.graph.hasVertex('YOU')).toBe(false);
   });
 
@@ -68,11 +68,11 @@ describe('API', () => {
     expect(r.body.error).toEqual({ code: 'DUPLICATE_SELLER', message: 'Seller already exists.' });
   });
 
-  test('a pin 10 units from S1 returns 409 LOCATION_OVERLAP', async () => {
-    const r = await call('POST', '/api/sellers', sellerPayload({ x: 340, y: 200 }));
+  test('a pin 10 units from S2 returns 409 LOCATION_OVERLAP', async () => {
+    const r = await call('POST', '/api/sellers', sellerPayload({ x: 358, y: 218 }));
     expect(r.status).toBe(409);
     expect(r.body.error).toEqual({ code: 'LOCATION_OVERLAP', message: 'Location overlaps an existing location.' });
-    const b = await call('POST', '/api/buyers', buyerPayload({ x: 340, y: 200 }));
+    const b = await call('POST', '/api/buyers', buyerPayload({ x: 358, y: 218 }));
     expect(b.status).toBe(409);
   });
 
@@ -81,15 +81,15 @@ describe('API', () => {
     expect(r.status).toBe(201);
     expect(r.body.seller).toMatchObject({ id: 9, label: 'S9', businessName: 'Kapow Corner II' });
     expect(r.body.edges).toEqual([
-      { a: 'S9', b: 'S1', km: 2.3 },
-      { a: 'S9', b: 'S2', km: 4.1 },
+      { a: 'S9', b: 'S3', km: 2.4 },
+      { a: 'S9', b: 'S2', km: 3.0 },
     ]);
 
     const g = (await call('GET', '/api/graph')).body.graph;
     expect(g.vertices).toHaveLength(9);
-    expect(g.edges).toHaveLength(11);
-    expect(g.edges).toContainEqual({ a: 'S1', b: 'S9', km: 2.3, temporary: false });
-    expect(g.edges).toContainEqual({ a: 'S2', b: 'S9', km: 4.1, temporary: false });
+    expect(g.edges).toHaveLength(12);
+    expect(g.edges).toContainEqual({ a: 'S3', b: 'S9', km: 2.4, temporary: false });
+    expect(g.edges).toContainEqual({ a: 'S2', b: 'S9', km: 3.0, temporary: false });
 
     const rebuilt = buildGraphFromDb(db);
     const key = (e) => `${e.a}-${e.b}`;
@@ -120,7 +120,7 @@ describe('API', () => {
   test('saving a result re-runs the search and checks route and match', async () => {
     const ok = await call('POST', '/api/results', { buyerId: 1, sellerId: 5 });
     expect(ok.status).toBe(201);
-    expect(ok.body.savedResult).toMatchObject({ buyerId: 1, sellerId: 5, distanceKm: 6, path: ['YOU', 'S1', 'S5'] });
+    expect(ok.body.savedResult).toMatchObject({ buyerId: 1, sellerId: 5, distanceKm: 4.2, path: ['YOU', 'S2', 'S5'] });
     expect(db.prepare('SELECT COUNT(*) AS n FROM saved_results').get().n).toBe(1);
 
     const noRoute = await call('POST', '/api/results', { buyerId: 1, sellerId: 8 });
@@ -145,7 +145,7 @@ describe('API', () => {
     const r = await call('POST', '/api/sellers', sellerPayload());
     expect(r.status).toBe(201);
     expect(store.graph.vertexCount).toBe(9);
-    expect(store.graph.edgeCount).toBe(11);
+    expect(store.graph.edgeCount).toBe(12);
   });
 
   test('an unavailable graph returns 503', async () => {

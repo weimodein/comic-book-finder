@@ -41,7 +41,7 @@ describe('schema', () => {
 describe('seed', () => {
   test('inserts the expected counts', () => {
     expect(count(db, 'sellers')).toBe(8);
-    expect(count(db, 'edges')).toBe(9);
+    expect(count(db, 'edges')).toBe(10);
     expect(count(db, 'listings')).toBe(15);
     expect(count(db, 'buyers')).toBe(1);
   });
@@ -49,7 +49,7 @@ describe('seed', () => {
   test('seeding twice resets rather than duplicating', () => {
     seedDatabase(db);
     expect(count(db, 'sellers')).toBe(8);
-    expect(count(db, 'edges')).toBe(9);
+    expect(count(db, 'edges')).toBe(10);
   });
 
   test('listSellers and listEdges return ordered, shaped rows', () => {
@@ -61,7 +61,7 @@ describe('seed', () => {
     ]);
     expect(sellers[7].autoConnect).toBe(false);
     expect(sellers[0].autoConnect).toBe(true);
-    expect(listEdges(db)[0]).toEqual({ aId: 1, bId: 3, km: 2.6 });
+    expect(listEdges(db)[0]).toEqual({ aId: 1, bId: 5, km: 2.6 });
   });
 });
 
@@ -101,12 +101,12 @@ describe('constraints', () => {
   test('insertSellerWithListingsAndEdges stores edges as (min, max)', () => {
     const id = insertSellerWithListingsAndEdges(
       db,
-      { name: 'Maria', contact: '0917 555 0142', address: 'A', businessName: 'Kapow Corner II', businessKey: 'kapow corner ii', x: 120, y: 100 },
+      { name: 'Maria', contact: '0917 555 0142', address: 'A', businessName: 'Kapow Corner II', businessKey: 'kapow corner ii', x: 110, y: 40 },
       [{ title: 'Watchmen #1', titleKey: 'watchmen #1', price: 550 }],
-      [{ otherId: 1, km: 2.3 }],
+      [{ otherId: 3, km: 2.4 }],
     );
     expect(id).toBe(9);
-    expect(listEdges(db).at(-1)).toEqual({ aId: 1, bId: 9, km: 2.3 });
+    expect(listEdges(db).at(-1)).toEqual({ aId: 3, bId: 9, km: 2.4 });
   });
 });
 
@@ -114,11 +114,11 @@ describe('buildGraphFromDb', () => {
   test('mirrors the seeded tables', () => {
     const g = buildGraphFromDb(db);
     expect(g.vertexCount).toBe(8);
-    expect(g.edgeCount).toBe(9);
-    expect(g.hasEdge('S4', 'S7')).toBe(true);
-    expect(g.adjacency.get('S4').get('S7')).toBe(5.6);
+    expect(g.edgeCount).toBe(10);
+    expect(g.hasEdge('S4', 'S6')).toBe(true);
+    expect(g.adjacency.get('S4').get('S6')).toBe(4.6);
     expect(g.getNeighbors('S8')).toEqual([]);
-    expect(g.data.get('S1')).toMatchObject({ sellerId: 1, x: 330, y: 200, businessName: 'Panelhouse Comics', autoConnect: true });
+    expect(g.data.get('S1')).toMatchObject({ sellerId: 1, x: 776, y: 110, businessName: 'Panelhouse Comics', autoConnect: true });
   });
 });
 
@@ -142,7 +142,7 @@ describe('seed CLI', () => {
     const r = run(['--reset'], dbPath);
     expect(r.status).toBe(0);
     expect(r.stdout).toContain('WARNING: Resetting');
-    expect(r.stdout).toContain('Seeded 8 sellers, 9 routes, 15 listings, 1 buyer.');
+    expect(r.stdout).toContain('Seeded 8 sellers, 10 routes, 15 listings, 1 buyer.');
     const check = openDb(dbPath);
     expect(count(check, 'sellers')).toBe(8);
     check.close();

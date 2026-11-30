@@ -122,7 +122,8 @@ button, input { font: inherit; }
 .map-bg { fill: var(--color-map-bg); }
 .map-grid-line { stroke: var(--color-map-grid); stroke-width: 1; }
 .map-water { fill: none; stroke: var(--color-map-water); stroke-width: 30; }
-.map-note { font: 12px var(--font-sans); fill: var(--color-muted); }
+.map-wash { fill: var(--color-map-bg); opacity: 0.35; pointer-events: none; }
+.map-note { font: 12px var(--font-sans); fill: var(--color-muted); stroke: var(--color-map-bg); stroke-width: 4; paint-order: stroke; }
 .map-scale { stroke: var(--color-muted); stroke-width: 3; stroke-linecap: butt; }
 .map-edge { stroke: var(--color-route); stroke-width: 2; }
 .map-edge--temp { stroke-dasharray: 7 6; }

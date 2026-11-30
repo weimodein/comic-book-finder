@@ -1,10 +1,15 @@
+import { useState } from 'react';
+
 const WIDTH = 1000;
 const HEIGHT = 600;
+// Static OpenStreetMap export of a 10 km x 6 km area (client/public/map.png), so 100 units = 1 km.
+const MAP_IMAGE = '/map.png';
 const vertexName = (id) => (id === 'YOU' ? 'You' : id);
 const edgeKey = (a, b) => [a, b].sort().join('|');
 
 // Renders server data only: vertices, edges and the nearest path all come from the API.
 export default function MapPanel({ graph, search, buyerPin, sellerPin, pinMode, onPin }) {
+  const [hasImage, setHasImage] = useState(false);
   const vertices = graph?.vertices ?? [];
   const edges = graph?.edges ?? [];
   const at = new Map(vertices.map((v) => [v.id, v]));
@@ -80,11 +85,26 @@ export default function MapPanel({ graph, search, buyerPin, sellerPin, pinMode, 
         </defs>
         <rect className="map-bg" width={WIDTH} height={HEIGHT} />
         <rect width={WIDTH} height={HEIGHT} fill="url(#map-grid)" />
-        <path className="map-water" d="M740 0 C790 120 880 170 1000 190" />
-        <text className="map-note" x="990" y="30" textAnchor="end">Harbor Island (no route)</text>
+        <image
+          href={MAP_IMAGE}
+          x="0" y="0" width={WIDTH} height={HEIGHT}
+          preserveAspectRatio="none"
+          onLoad={() => setHasImage(true)}
+          onError={() => setHasImage(false)}
+        />
+        {hasImage
+          ? <rect className="map-wash" width={WIDTH} height={HEIGHT} />
+          : <path className="map-water" d="M740 0 C790 120 880 170 1000 190" />}
+        {/* Annotates the background image: Camp Aguinaldo is a gated military camp with no public road. */}
+        <text className="map-note" x="640" y="243" textAnchor="middle">Gated camp · no public road</text>
         <line className="map-scale" x1="30" y1="572" x2="130" y2="572" />
         <text className="map-note" x="80" y="560" textAnchor="middle">1 km</text>
-        <text className="map-note" x="990" y="584" textAnchor="end">Simulated map, prototype only. Not real road distances.</text>
+        {hasImage ? (
+          // The OSM export prints its own "© OpenStreetMap contributors" credit bottom-right.
+          <text className="map-note" x="150" y="576">Distances are graph weights, not real road distances.</text>
+        ) : (
+          <text className="map-note" x="990" y="584" textAnchor="end">Simulated map, prototype only. Not real road distances.</text>
+        )}
 
         {edges.filter((e) => !isShortest(e)).map((e) => line(e, 'base'))}
         {edges.filter(isShortest).map((e) => line(e, 'red'))}
