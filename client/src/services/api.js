@@ -25,6 +25,7 @@ async function request(path, body) {
 }
 
 export const getGraph = async () => (await request('/graph')).graph;
+export const getSellers = async () => (await request('/sellers')).sellers;
 export const createSeller = (body) => request('/sellers', body);
 export const createBuyer = (body) => request('/buyers', body);
 export const search = (body) => request('/search', body);

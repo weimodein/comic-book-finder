@@ -316,3 +316,40 @@ button, input { font: inherit; }
   .results > .card, .dijkstra > .card { height: auto; }
   .results .result-list { overflow: visible; }
 }
+
+/* Title suggestions */
+.combo { position: relative; }
+.combo-list {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 30; margin: var(--space-1) 0 0; padding: var(--space-1);
+  max-height: 224px; overflow-y: auto; list-style: none;
+  background: var(--color-surface); border: 1px solid var(--color-input-border); border-radius: var(--radius);
+}
+.combo-item { display: flex; flex-direction: column; gap: 1px; padding: var(--space-3) var(--space-4); border-radius: var(--radius); cursor: pointer; }
+.combo-item:hover, .combo-item--active { background: var(--color-primary-tint); }
+.combo-title { font-size: var(--fs-md); font-weight: 600; }
+.combo-meta { font-size: var(--fs-xs); color: var(--color-muted); }
+
+/* Shop details over the map */
+.shop { cursor: pointer; }
+.shop:focus, .shop:focus-visible { outline: none; }
+.shop:focus-visible circle:not(.vertex-ring):not(.vertex-open) { stroke: var(--color-primary); stroke-width: 3; }
+.map-svg--pinning .shop { cursor: crosshair; }
+.vertex-open { fill: none; stroke: var(--color-primary); stroke-width: 2.5; stroke-dasharray: 4 3; }
+.shop-card {
+  position: absolute; z-index: 2; top: var(--space-5); right: var(--space-5); width: min(264px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow-y: auto;
+  padding: var(--space-5) var(--space-6); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+}
+.shop-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.shop-card-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); }
+.shop-card-name { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 700; }
+.shop-card-label { color: var(--color-muted); }
+.shop-card-close {
+  flex: none; width: 28px; height: 28px; margin: -4px -6px 0 0; font-size: 20px; line-height: 1; color: var(--color-muted);
+  background: none; border: 0; border-radius: var(--radius); cursor: pointer;
+}
+.shop-card-close:hover { background: var(--color-bg); }
+.shop-card-close:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.shop-card-line { margin-top: var(--space-1); font-size: var(--fs-sm); color: var(--color-label); }
+.shop-card-sub { margin-top: var(--space-5); }
+.shop-card-list { margin-top: var(--space-2); padding: 0; list-style: none; }
+.shop-card-item { display: flex; justify-content: space-between; gap: var(--space-5); padding: var(--space-2) 0; font-size: var(--fs-sm); border-top: 1px solid var(--color-divider); }

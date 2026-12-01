@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Header from './components/Header.jsx';
 import BuyerPanel from './components/BuyerPanel.jsx';
 import SellerPanel from './components/SellerPanel.jsx';
@@ -7,6 +7,7 @@ import DijkstraPanel from './components/DijkstraPanel.jsx';
 import MapPanel from './components/MapPanel.jsx';
 import StatusBar from './components/StatusBar.jsx';
 import * as api from './services/api.js';
+import { buildCatalog } from './services/catalog.js';
 
 const EMPTY_BUYER = { name: '', contact: '', businessName: '', lookingFor1: '', lookingFor2: '' };
 const EMPTY_SELLER = { name: '', contact: '', address: '', businessName: '', listings: [{ title: '', price: '' }] };
@@ -58,6 +59,8 @@ function validateSellerForm(seller, pin) {
 
 export default function App() {
   const [graph, setGraph] = useState(null);
+  const [sellers, setSellers] = useState([]);
+  const [shopId, setShopId] = useState(null);
   const [buyer, setBuyer] = useState(EMPTY_BUYER);
   const [buyerPin, setBuyerPin] = useState(null);
   const [buyerId, setBuyerId] = useState(null);
@@ -74,7 +77,11 @@ export default function App() {
 
   useEffect(() => {
     api.getGraph().then(setGraph).catch((err) => say('error', err.message));
+    // The comic list is only a convenience (suggestions, shop details), so a failure here stays quiet.
+    api.getSellers().then(setSellers).catch(() => {});
   }, []);
+
+  const catalog = useMemo(() => buildCatalog(sellers), [sellers]);
 
   // After a search the nearest row is selected automatically.
   useEffect(() => {
@@ -152,6 +159,7 @@ export default function App() {
       setSearch(null);
       say('success', 'Seller details saved.');
       setGraph(await api.getGraph());
+      setSellers(await api.getSellers());
     } catch (err) {
       say('error', err.message);
     } finally {
@@ -226,6 +234,7 @@ export default function App() {
             onSave={saveBuyer}
             onFind={findSellers}
             busy={busy}
+            catalog={catalog}
           />
           ) : (
           <SellerPanel
@@ -264,6 +273,9 @@ export default function App() {
                 sellerPin={sellerPin}
                 pinMode={pinMode}
                 onPin={handlePin}
+                sellers={sellers}
+                shopId={shopId}
+                onShop={setShopId}
               />
             </section>
 

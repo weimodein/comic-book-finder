@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ShopCard from './ShopCard.jsx';
 
 const WIDTH = 1000;
 const HEIGHT = 600;
@@ -8,11 +9,21 @@ const vertexName = (id) => (id === 'YOU' ? 'You' : id);
 const edgeKey = (a, b) => [a, b].sort().join('|');
 
 // Renders server data only: vertices, edges and the nearest path all come from the API.
-export default function MapPanel({ graph, search, buyerPin, sellerPin, pinMode, onPin }) {
+export default function MapPanel({ graph, search, buyerPin, sellerPin, pinMode, onPin, sellers = [], shopId = null, onShop = () => {} }) {
   const [hasImage, setHasImage] = useState(false);
   const vertices = graph?.vertices ?? [];
   const edges = graph?.edges ?? [];
   const at = new Map(vertices.map((v) => [v.id, v]));
+  const sellerById = new Map(sellers.map((s) => [s.id, s]));
+  const openShop = shopId === null ? null : sellerById.get(shopId) ?? null;
+
+  // Plain-text hover tooltip: shop name plus its comics.
+  const shopTitle = (v) => {
+    const s = sellerById.get(v.sellerId);
+    const comics = s ? s.listings.map((l) => `${l.title} · ₱${l.price}`) : [];
+    return [`${v.id} · ${v.businessName}`, ...comics].join('\n');
+  };
+  const toggleShop = (v) => onShop(v.sellerId === shopId ? null : v.sellerId);
 
   const path = search?.nearest?.path ?? [];
   const shortest = new Set(path.slice(1).map((id, i) => edgeKey(path[i], id)));
@@ -23,7 +34,10 @@ export default function MapPanel({ graph, search, buyerPin, sellerPin, pinMode, 
   const nearestId = search?.nearest ? `S${search.nearest.sellerId}` : null;
 
   function handleClick(e) {
-    if (!pinMode) return;
+    if (!pinMode) {
+      onShop(null);
+      return;
+    }
     const svg = e.currentTarget;
     const pt = svg.createSVGPoint();
     pt.x = e.clientX;
@@ -120,8 +134,19 @@ export default function MapPanel({ graph, search, buyerPin, sellerPin, pinMode, 
               ? `vertex--match${unreachable.has(v.id) ? ' vertex--unreachable' : ''}`
               : 'vertex--seller';
           return (
-            <g key={v.id}>
-              <title>{buyer ? 'You' : `${v.id} · ${v.businessName}`}</title>
+            <g
+              key={v.id}
+              className={buyer ? undefined : 'shop'}
+              {...(buyer ? {} : {
+                tabIndex: 0,
+                role: 'button',
+                'aria-label': `${v.id} ${v.businessName}. Show comics for sale.`,
+                onClick: (e) => { if (!pinMode) { e.stopPropagation(); toggleShop(v); } },
+                onKeyDown: (e) => { if ((e.key === 'Enter' || e.key === ' ') && !pinMode) { e.preventDefault(); toggleShop(v); } },
+              })}
+            >
+              <title>{buyer ? 'You' : shopTitle(v)}</title>
+              {!buyer && v.sellerId === shopId && <circle className="vertex-open" cx={v.x} cy={v.y} r={r + 4} />}
               {v.id === nearestId && <circle className="vertex-ring" cx={v.x} cy={v.y} r={r + 7} />}
               <circle className={cls} cx={v.x} cy={v.y} r={r} />
               <text className={`vertex-label${cls === 'vertex--seller' ? ' vertex-label--seller' : ''}`} x={v.x} y={v.y}>
@@ -155,6 +180,7 @@ export default function MapPanel({ graph, search, buyerPin, sellerPin, pinMode, 
           </g>
         )}
       </svg>
+      {openShop && <ShopCard seller={openShop} onClose={() => onShop(null)} />}
     </div>
   );
 }
